@@ -21,7 +21,7 @@
 		<PackageProjectUrl>https://github.com/Stine5830/Clienti.Umbraco.MediaClipboard</PackageProjectUrl>
 		<RepositoryUrl>https://github.com/Stine5830/Clienti.Umbraco.MediaClipboard</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
-		<!-- TODO before publishing: PackageIcon -->
+		<PackageIcon>icon.png</PackageIcon>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -31,6 +31,7 @@
 
 	<ItemGroup>
 		<None Include="..\..\README.md" Pack="true" PackagePath="\" />
+		<None Include="..\..\icon.png" Pack="true" PackagePath="\" />
 	</ItemGroup>
 
 	<!-- Release builds (and therefore `dotnet pack -c Release`) always rebuild the client, so a stale bundle can't ship. -->

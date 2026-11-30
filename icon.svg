@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+	<!-- Background -->
+	<rect width="128" height="128" rx="28" fill="#1b264f"/>
+	<!-- Clipboard board -->
+	<rect x="30" y="24" width="68" height="84" rx="10" fill="#ffffff"/>
+	<!-- Clip -->
+	<rect x="48" y="16" width="32" height="18" rx="6" fill="#f5c1bc" stroke="#1b264f" stroke-width="4"/>
+	<!-- Picture frame -->
+	<rect x="40" y="44" width="48" height="50" rx="6" fill="#3544b1"/>
+	<!-- Sun -->
+	<circle cx="75" cy="57" r="6" fill="#f5c1bc"/>
+	<!-- Mountains -->
+	<path d="M40 88 L58 64 L70 79 L77 71 L88 86 L88 88 Q88 94 82 94 L46 94 Q40 94 40 88 Z" fill="#ffffff" opacity="0.92"/>
+</svg>

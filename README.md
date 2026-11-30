@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/Stine5830/Clienti.Umbraco.MediaClipboard/main/icon.png" alt="" width="64" align="right">
+
 # Clienti.Umbraco.MediaClipboard
 
 **Supports:** Umbraco 17.5+ (< 18). Backoffice text in English and Danish.
