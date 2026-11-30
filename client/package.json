@@ -1,0 +1,21 @@
+{
+  "name": "clienti-umbraco-media-clipboard",
+  "version": "1.2.0",
+  "description": "Copy/paste images between Umbraco 17 media pickers",
+  "scripts": {
+    "build": "tsc && vite build",
+    "watch": "vite build --watch"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@umbraco-cms/backoffice": "~17.5.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  },
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Stine5830/Clienti.Umbraco.MediaClipboard.git"
+  },
+  "homepage": "https://github.com/Stine5830/Clienti.Umbraco.MediaClipboard"
+}

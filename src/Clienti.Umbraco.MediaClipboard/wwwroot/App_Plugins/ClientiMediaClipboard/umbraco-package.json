@@ -1,0 +1,14 @@
+{
+	"$schema": "../../../../../client/node_modules/@umbraco-cms/backoffice/umbraco-package-schema.json",
+	"name": "Clienti.Umbraco.MediaClipboard",
+	"version": "1.2.0",
+	"allowTelemetry": false,
+	"extensions": [
+		{
+			"type": "backofficeEntryPoint",
+			"alias": "Clienti.MediaClipboard.EntryPoint",
+			"name": "Clienti Media Clipboard Entry Point",
+			"js": "/App_Plugins/ClientiMediaClipboard/dist/clienti-media-clipboard.js"
+		}
+	]
+}

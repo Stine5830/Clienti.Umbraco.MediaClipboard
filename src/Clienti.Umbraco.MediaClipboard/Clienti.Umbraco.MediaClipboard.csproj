@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<StaticWebAssetBasePath>/</StaticWebAssetBasePath>
+		<!-- Same setting Umbraco 15+ sites use: no build-time compression of static assets -->
+		<CompressionEnabled>false</CompressionEnabled>
+
+		<IsPackable>true</IsPackable>
+		<PackageId>Clienti.Umbraco.MediaClipboard</PackageId>
+		<Title>Media Clipboard</Title>
+		<Version>1.2.0</Version>
+		<Authors>Clienti</Authors>
+		<Company>Clienti</Company>
+		<Copyright>Clienti</Copyright>
+		<Description>Copy and paste images between Umbraco 17 Media Pickers. Adds Copy/Paste actions, a copy button on media cards, a "From clipboard" row in the media picker and image previews in the clipboard.</Description>
+		<PackageTags>umbraco;umbraco-marketplace;umbraco-17;media;media-picker;clipboard</PackageTags>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageProjectUrl>https://github.com/Stine5830/Clienti.Umbraco.MediaClipboard</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/Stine5830/Clienti.Umbraco.MediaClipboard</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<!-- TODO before publishing: PackageIcon -->
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- Declares the supported Umbraco versions. Upper bound on purpose: the UI hooks are tested against v17 markup. -->
+		<PackageReference Include="Umbraco.Cms.Core" Version="[17.5.0, 18.0.0)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="..\..\README.md" Pack="true" PackagePath="\" />
+	</ItemGroup>
+
+	<!-- Release builds (and therefore `dotnet pack -c Release`) always rebuild the client, so a stale bundle can't ship. -->
+	<Target Name="BuildClient" BeforeTargets="PrepareForBuild" Condition="'$(Configuration)' == 'Release'">
+		<Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="..\..\client" />
+		<Exec Command="npm run build" WorkingDirectory="..\..\client" />
+		<ItemGroup>
+			<Content Remove="wwwroot\**" />
+			<Content Include="wwwroot\**" />
+		</ItemGroup>
+	</Target>
+</Project>
