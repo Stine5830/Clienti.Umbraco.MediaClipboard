@@ -1,4 +1,8 @@
-import { UMB_CLIPBOARD_CONTEXT, UmbClipboardCollectionRepository } from '@umbraco-cms/backoffice/clipboard';
+import {
+	UMB_CLIPBOARD_CONTEXT,
+	UmbClipboardCollectionRepository,
+	UmbClipboardEntryDetailRepository,
+} from '@umbraco-cms/backoffice/clipboard';
 import type { UmbControllerHost } from '@umbraco-cms/backoffice/controller-api';
 import type { UmbClassInterface } from '@umbraco-cms/backoffice/class-api';
 import { UMB_NOTIFICATION_CONTEXT } from '@umbraco-cms/backoffice/notification';
@@ -18,26 +22,59 @@ export function getEntryMedia(entry: unknown): MediaClipboardEntryValue {
 
 export const getMediaKeys = (entry: unknown): Array<string> => getEntryMedia(entry).map((m) => m.mediaKey);
 
-/** Writes one picked media item to the backoffice clipboard and tells the editor how it went. Never throws. */
-export async function copyMediaEntryToClipboard(host: Host, entry: MediaPickerEntry, name: string) {
-	const label = name?.trim() || term(host, 'image');
-	let notifications: typeof UMB_NOTIFICATION_CONTEXT.TYPE | undefined;
-	try {
-		notifications = await host.getContext(UMB_NOTIFICATION_CONTEXT);
-		const value = sanitizeMediaItems([entry]);
-		if (!value.length) throw new Error('Invalid media');
-		const clipboard = await host.getContext(UMB_CLIPBOARD_CONTEXT);
-		const written = await clipboard?.write({
-			name: label,
-			icon: 'icon-picture',
-			values: [{ type: MEDIA_CLIPBOARD_ENTRY_VALUE_TYPE, value }],
-		});
-		if (!written) throw new Error('Clipboard write failed');
-		notifications?.peek('positive', { data: { message: term(host, 'copied', label) } });
-	} catch (error) {
-		console.warn('[Clienti Media Clipboard] Copy failed', error);
-		notifications?.peek('danger', { data: { message: term(host, 'copyFailed') } });
-	}
+/*
+ * Umbraco's clipboard storage does read-modify-write on localStorage without locking, so parallel
+ * writes overwrite each other. All our writes therefore go through one queue, and a copy that is
+ * already in progress for the same media is ignored (e.g. double clicks).
+ */
+let writeQueue: Promise<unknown> = Promise.resolve();
+const inFlight = new Set<string>();
+
+/**
+ * Writes one picked media item to the backoffice clipboard and tells the editor how it went. Never throws.
+ * Uses a fixed entry id per media item, so copying the same image again replaces its entry
+ * (moving it to the top) instead of piling up duplicates.
+ */
+export function copyMediaEntryToClipboard(host: Host, entry: MediaPickerEntry, name: string): Promise<void> {
+	const value = sanitizeMediaItems([entry]);
+	const mediaKey = value[0]?.mediaKey;
+	if (mediaKey && inFlight.has(mediaKey)) return Promise.resolve();
+	if (mediaKey) inFlight.add(mediaKey);
+
+	const run = async () => {
+		const label = name?.trim() || term(host, 'image');
+		let notifications: typeof UMB_NOTIFICATION_CONTEXT.TYPE | undefined;
+		try {
+			notifications = await host.getContext(UMB_NOTIFICATION_CONTEXT);
+			if (!mediaKey) throw new Error('Invalid media');
+			const unique = `clienti-media-${mediaKey}`;
+			const detailRepository = new UmbClipboardEntryDetailRepository(host);
+			try {
+				const { data: existing } = await detailRepository.requestByUnique(unique);
+				if (existing) await detailRepository.delete(unique);
+			} finally {
+				detailRepository.destroy();
+			}
+			const clipboard = await host.getContext(UMB_CLIPBOARD_CONTEXT);
+			const written = await clipboard?.write({
+				unique,
+				name: label,
+				icon: 'icon-picture',
+				values: [{ type: MEDIA_CLIPBOARD_ENTRY_VALUE_TYPE, value }],
+			});
+			if (!written) throw new Error('Clipboard write failed');
+			notifications?.peek('positive', { data: { message: term(host, 'copied', label) } });
+		} catch (error) {
+			console.warn('[Clienti Media Clipboard] Copy failed', error);
+			notifications?.peek('danger', { data: { message: term(host, 'copyFailed') } });
+		} finally {
+			if (mediaKey) inFlight.delete(mediaKey);
+		}
+	};
+
+	const result = writeQueue.then(run, run);
+	writeQueue = result;
+	return result;
 }
 
 /** Media keys currently on the clipboard, newest entries first, no duplicates. Never throws. */

@@ -4,13 +4,15 @@
   "description": "Copy/paste images between Umbraco 17 media pickers",
   "scripts": {
     "build": "tsc && vite build",
-    "watch": "vite build --watch"
+    "watch": "vite build --watch",
+    "test": "vitest run"
   },
   "type": "module",
   "devDependencies": {
     "@umbraco-cms/backoffice": "~17.5.3",
     "typescript": "^7.0.2",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
   "private": true,
   "repository": {

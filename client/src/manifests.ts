@@ -13,13 +13,6 @@ export const manifests: Array<UmbExtensionManifest> = [
 		js: () => import('./lang/en.js'),
 	},
 	{
-		type: 'localization',
-		alias: 'Clienti.MediaClipboard.Localization.Da',
-		name: 'Clienti Media Clipboard Danish',
-		meta: { culture: 'da' },
-		js: () => import('./lang/da.js'),
-	},
-	{
 		type: 'condition',
 		alias: HAS_MEDIA_CONDITION_ALIAS,
 		name: 'Clienti Media Picker Has Media Condition',
