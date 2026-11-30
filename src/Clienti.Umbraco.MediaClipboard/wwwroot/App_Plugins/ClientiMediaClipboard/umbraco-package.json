@@ -2,7 +2,7 @@
 	"$schema": "../../../../../client/node_modules/@umbraco-cms/backoffice/umbraco-package-schema.json",
 	"name": "Clienti.Umbraco.MediaClipboard",
 	"version": "1.2.0",
-	"allowTelemetry": false,
+	"allowTelemetry": true,
 	"extensions": [
 		{
 			"type": "backofficeEntryPoint",
